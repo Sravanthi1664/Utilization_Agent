@@ -1,0 +1,100 @@
+# ============================================================
+# Utilization Agent — Formula Configuration
+# KT-Confirmed: April 2026 | Formula Version 1.0
+# Agent 10 | ITC Infotech Hackathon 2026
+# CONSTRAINT: This file must exist. Agent halts if absent (TC1).
+# CONSTRAINT: Never hardcode these values in source code (FC1).
+# ============================================================
+
+formula_version: "1.0"
+kt_confirmed_date: "April 2026"
+
+# ---- Thresholds ----
+underutilization_pct: 75       # Below this → low_utilization_flag = True (FC1)
+over_utilization_pct: 110      # Above this → over_utilization_flag = True
+trend_stable_band_pct: 2.0     # ±2% band for Stable trend classification
+delta_alert_threshold_pct: 5.0 # Log if our calc vs utl_dump differs > 5%
+
+# ---- Capacity ----
+working_hours_per_day: 8       # Fixed per spec (never change without KT)
+include_overtime: false         # Overtime not yet confirmed — disabled by default
+
+# ---- Approval Filter ----
+approved_status_value: "Approved"   # Only rows with this status count in numerator
+
+# ---- Bench Rule ----
+# Bench employees have 0 approved hours in numerator.
+# They are INCLUDED in dataset — not excluded.
+bench_field: "Current or Future Bench"
+bench_values: ["Yes", "Y", "TRUE", "True", "1", "Bench", "Current bench", "Future bench"]
+
+# ---- LLM (M5 only — NOT used in historical analytics) ----
+llm_model: "gpt-5-mini"        # Must be explicit per TC4 (maps to gpt-4o-mini in practice)
+llm_max_tokens: 1024
+pii_fields_excluded: ["employee_id", "employee_name", "raw_hours"]  # TC3
+
+# ---- Data Sources ----
+data_sources:
+  ris: "RIS_Synthetic.xlsx"
+  timesheet: "ts_master_Synthetic.xlsx"
+  utilization_dump: "utl_Synthetic.xlsx"
+
+# ---- Output Labels ----
+# TC5: All outputs must carry this disclaimer
+output_disclaimer: "Based on submitted timesheet data — not verified actuals"
+
+# ---- Timesheet Column Mapping (actual column names in ts_master_Synthetic.xlsx) ----
+ts_columns:
+  employee_id: "Empl ID"
+  employee_name: "Name"
+  date_reported: "Date Reported for"
+  time_quantity: "Time Quantity"
+  time_report_status: "Time Report Status"
+  billing_action: "Billing Action"
+  project: "Project"
+  activity: "Activity"
+  activity_description: "Activity Description"
+  project_type: "Project Type"
+  service_line: "Service Line"
+  sub_service_line: "Sub Service Line"
+  uom: "UOM"
+
+# ---- RIS Column Mapping ----
+ris_columns:
+  employee_name: "Employee Name"
+  grade: "Grade"
+  employee_status: "Employee Status"
+  location_category: "Location Category "
+  country: "Country"
+  city: "City "
+  resource_based_sl: "Resource Based SL"
+  resource_based_ssl: "Resource Based SSL"
+  rm: "RM"
+  project_id: "Project Id"
+  project_name: "Project Name"
+  project_role: "Project Role"
+  project_type: "Project Type"
+  billing_type: "Billing Type"
+  project_status: "Project Status"
+  allocation_pct: "% Allocation"
+  total_allocation_pct: "Total Allocation %"
+  current_or_future_bench: "Current or Future Bench"
+  bench_aging: "Bench aging"
+  lwd: "LWD"
+  exit: "Exit"
+  hire_date: "Hire Date"
+  final_status: "Final Status"
+  release_week: "Release Week?"
+  resignation_submitted: "Resignation Submitted Date"
+
+# ---- Forecast (M3/M4) ----
+forecast_periods: 3            # Number of months to project forward
+forecast_method: "Linear Extrapolation"
+confidence_threshold_periods: 3 # Min months of history for high confidence
+
+# ---- Billing Action Classification ----
+# Values that classify a timesheet row as billable vs non-billable vs leave
+billing_action_billable: ["Billable", "Bill", "BILLABLE"]
+billing_action_non_billable: ["Non-Billable", "Non Billable", "NON-BILLABLE", "Internal", "Overhead"]
+billing_action_leave: ["Leave", "LEAVE", "Annual Leave", "Sick Leave", "PTO"]
+activity_leave_keywords: ["leave", "vacation", "pto", "holiday", "sick", "absence"]

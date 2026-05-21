@@ -1,0 +1,31 @@
+# Utilization Agent — Python Dependencies
+# Agent 10 | ITC Infotech Hackathon 2026
+
+# Core data processing (mandatory per spec)
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+
+# Database
+sqlalchemy>=2.0
+psycopg2-binary>=2.9  # PostgreSQL driver
+
+# API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+# LangGraph / LangChain (M5 only)
+langgraph>=0.1
+langchain>=0.1
+langchain-openai>=0.1
+
+# LLM
+openai>=1.0
+
+# Config & validation
+pydantic>=2.0
+pyyaml>=6.0
+python-dotenv>=1.0
+
+# Date utilities
+python-dateutil>=2.9
